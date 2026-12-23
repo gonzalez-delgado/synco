@@ -1,5 +1,7 @@
 # Differences between synonymous codon-specific Ramachandran plots
 
+[![DOI](https://zenodo.org/badge/github/551381876.svg)](https://doi.org/10.5281/zenodo.25574439)
+
 ### Code description
 
 This code reproduces the analyses presented in the article:
