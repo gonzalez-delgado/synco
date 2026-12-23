@@ -1,7 +1,7 @@
 
 # Simulation study of the p-value defined in Rosenberg et al. 2022
 
-# This code reproduces the simulation described in Section B of the Supplementary Information
+# This code reproduces the simulation described in Section B of the SI Appendix
 # and produces Figures 1 and S1.
 
 pv_simulation <- function(B, K, Nsim = 200, N = 2000, Nmax = 200, bootstrap = TRUE){

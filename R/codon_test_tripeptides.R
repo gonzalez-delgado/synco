@@ -3,7 +3,7 @@ library(readr)
 library(dplyr)
 
 # Uncomment to install torustest
-#devtools::install_github("https://github.com/gonzalez-delgado/torustest")
+#devtools::install_github("gonzalez-delgado/torustest@v1.0.0")
 
 # Load replication data downloaded from https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/5P81D4
 data_path <- '/path_to_data'
@@ -27,10 +27,10 @@ data_trip$secondary_angles[which(data_trip$phi > -180 & data_trip$phi <= 0 & dat
 do_angles <- FALSE # If the angle-based classification has to be considered, set to TRUE
 
 # Remove ambiguous codon assignments
-data_trip <- data_trip[-which(data_trip$codon_score < 1),]
+data_trip <- data_trip[!(data_trip$codon_score < 1 & !is.na(data_trip$codon_score)),]
 
 # Aggregate redundant data points
-data_trip <- data_trip %>% group_by(unp_id, res_id, res, codon, secondary) %>% summarize(
+data_trip <- data_trip %>% group_by(unp_id, res_id, res_left, res, res_right, codon, secondary, secondary_angles) %>% summarize(
   phi = atan2(sum(sin(phi)), sum(cos(phi)))*180/pi,
   psi = atan2(sum(sin(psi)), sum(cos(psi)))*180/pi)
 
@@ -114,13 +114,13 @@ data_codon$pv_corrected <- NA
 for(s in c('H', 'E', 'Other')){data_codon$pv_corrected[which(data_codon$sec == s)] <- p.adjust(data_codon$pv[which(data_codon$sec == s)], method = 'BH')}
 
 # Compute rejection proportions
-rej_E <- mean(data_codon$pv_corrected[which(data_codon$secondary == 'E')] < 0.05)
-rej_H <- mean(data_codon$pv_corrected[which(data_codon$secondary == 'H')] < 0.05)
+rej_E <- mean(data_codon$pv_corrected[which(data_codon$sec == 'E')] < 0.05)
+rej_H <- mean(data_codon$pv_corrected[which(data_codon$sec == 'H')] < 0.05)
 
-# Plot results (Figure S5)
+# Plot results (Figure S3b of the SI Appendix)
 library(ggplot2)
 theme_set(theme_bw(base_size = 15))
-ggplot(data_codon, aes(x = pv_corrected, col = secondary))+
+ggplot(data_codon, aes(x = pv_corrected, col = sec))+
   stat_ecdf(size = 1.2)+
   labs(x='BH p-value',y='ECDF',col='Secondary structure')+
   theme(legend.position = 'bottom', text = element_text(size = 20),legend.box="vertical")+

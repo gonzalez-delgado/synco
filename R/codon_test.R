@@ -1,8 +1,9 @@
 rm(list = ls())
 library(readr)
+library(dplyr)
 
 # Uncomment to install torustest
-#devtools::install_github("https://github.com/gonzalez-delgado/torustest")
+#devtools::install_github("gonzalez-delgado/torustest@v1.0.0")
 
 # Experimental data downloaded from https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/5P81D4
 data_path <- '/path_to_data'
@@ -23,10 +24,11 @@ if(do_AF2){
   AF2_data <- readr::read_delim(paste(c(AF2_path,"nt_structure_2024.txt"), collapse = '/'), delim = "\t", escape_double = FALSE, trim_ws = TRUE)
 
   AF2_data <- AF2_data[which(AF2_data$UniProt %in% unique(data_precs$unp_id)), ] # Keep only proteins present in the experimental database
-  AF2_data <- AF2_data[-which(AF2_data$pLDDT24 < 90),] # Filter by pLDDT score
-  AF2_data <- AF2_data[-which(AF2_data$Omega < 20 & AF2_data$Omega > -20), ] # Remove CIS conformations
+  AF2_data <- AF2_data[!(AF2_data$pLDDT24 < 90 & !is.na(AF2_data$pLDDT24)),] # Filter by pLDDT score
+  AF2_data <- AF2_data[!(AF2_data$Omega < 20 & AF2_data$Omega > -20 & !is.na(AF2_data$Omega)), ] # Remove CIS conformations
   AF2_data <- AF2_data[, c('UniProt', 'Position', 'Aa', 'Codon', 'Structure', 'Phi', 'Psi')]
-  colnames(AF2_data) <- colnames(data_precs)
+  colnames(AF2_data) <- c('unp_id', 'res_id', 'name', 'codon', 'secondary', 'phi', 'psi')
+  AF2_data$codon_score <- 1 # No ambiguous codon assignments in the AF2 database
   data_precs <- AF2_data # Rename database
 
 }
@@ -41,10 +43,10 @@ data_precs$secondary_angles[which(data_precs$phi > -180 & data_precs$phi <= 0 & 
 do_angles <- FALSE # If the angle-based classification has to be considered, set to TRUE
 
 # Remove ambiguous codon assignments
-data_precs <- data_precs[-which(data_precs$codon_score < 1),]
+data_precs <- data_precs[!(data_precs$codon_score < 1 & !is.na(data_precs$codon_score)),]
 
 # Aggregate redundant data points
-data_precs <- data_precs %>% group_by(unp_id, res_id, name, codon, secondary) %>% summarize(
+data_precs <- data_precs %>% group_by(unp_id, res_id, name, codon, secondary, secondary_angles) %>% summarize(
   phi = atan2(sum(sin(phi)), sum(cos(phi)))*180/pi,
   psi = atan2(sum(sin(psi)), sum(cos(psi)))*180/pi)
 
@@ -131,7 +133,7 @@ rej_H <- mean(data_codon$pv_corrected[which(data_codon$sec == 'H')] < 0.05)
 rej_E <- mean(data_codon$pv_corrected[which(data_codon$sec == 'E')] < 0.05)
 rej_others <- mean(data_codon$pv_corrected[which(data_codon$sec == 'Other')] < 0.05)
 
-# Plot results (Figure 2a, 2b or S4)
+# Plot results (Figure 2A; Figure 2B if do_AF2 = TRUE; Figure S3a of the SI Appendix if do_angles = TRUE)
 
 library(ggplot2)
 theme_set(theme_bw(base_size = 15))

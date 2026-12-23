@@ -41,7 +41,7 @@ get_tripeptides <- function(data_precs, N_cores){
       res_left <- which(prot_data$res_id == res - 1) # Left residue identity
       res_right <- which(prot_data$res_id == res + 1) # Right residue identity
       
-      if((length(res_left) == 0 | length(res_right) == 0) | (length(res_left) != length(res_right))){data_res <- rep(NA, 7)}else{
+      if((length(res_left) == 0 | length(res_right) == 0) | (length(res_left) != length(res_right))){data_res <- rep(NA, 10)}else{
         
         # Tripeptide information
         data_res <- cbind(prot_data$name[res_left], prot_data$name[res_central], prot_data$name[res_right], 
